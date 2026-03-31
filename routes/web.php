@@ -17,6 +17,10 @@ $router->get('/', function () use ($router) {
     ]);
 });
 
+$router->get('/test-admin', function () {
+    return \App\Models\Admin::all();
+});
+
 $router->group(['prefix' => 'api'], function () use ($router) {
 
     // Auth Routes (public)
