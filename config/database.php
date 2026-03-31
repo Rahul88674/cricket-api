@@ -4,6 +4,8 @@ return [
 
     'default' => env('DB_CONNECTION', 'pgsql'),
 
+    'migrations' => 'migrations', // ✅ IMPORTANT FIX
+
     'connections' => [
 
         'pgsql' => [

@@ -126,4 +126,6 @@ $app->router->group([
     require __DIR__.'/../routes/web.php';
 });
 
+$app->instance('migration.table', 'migrations'); // ✅ THIS IS FIX
+
 return $app;
