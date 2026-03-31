@@ -16,15 +16,13 @@ $router->get('/', function () use ($router) {
         'version' => '1.0.0'
     ]);
 });
-
-$router->get('/test-admin', function () {
-    return \App\Models\Admin::all();
-});
-
 $router->group(['prefix' => 'api'], function () use ($router) {
 
     // Auth Routes (public)
     $router->post('auth/login', 'AuthController@login');
+     $router->get('test-admin', function () {
+        return \App\Models\Admin::all();
+    });
 
     // Public Routes
     $router->get('matches', 'MatchController@getMatches');
