@@ -1,10 +1,14 @@
 FROM php:8.2-cli
 
-# Install system dependencies
+# Install system dependencies (ADD libpq-dev)
 RUN apt-get update && apt-get install -y \
     unzip \
     git \
-    curl
+    curl \
+    libpq-dev
+
+# Install PostgreSQL extensions (VERY IMPORTANT)
+RUN docker-php-ext-install pdo pdo_pgsql pgsql
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -21,10 +25,10 @@ RUN composer install
 # Expose port
 EXPOSE 10000
 
-# Start server
-# CMD php -S 0.0.0.0:10000 -t public
+# Start server (your version is fine)
 CMD php -S 0.0.0.0:10000 -t public public/index.php
 
+# ENV
 ENV APP_NAME=CricketLiveScore
 ENV APP_ENV=production
 ENV APP_KEY=base64:HZyOs+5a4Gs09XbbvyKeM1o3ZgJaz+Qn4tk5oX8+B14=
