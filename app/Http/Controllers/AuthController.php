@@ -11,39 +11,66 @@ use Tymon\JWTAuth\Exceptions\JWTException;
 class AuthController extends Controller
 {
     // Login
-    public function login(Request $request)
-    {
-        $this->validate($request, [
-            'email'    => 'required|email',
-            'password' => 'required|string',
-        ]);
+    // public function login(Request $request)
+    // {
+    //     $this->validate($request, [
+    //         'email'    => 'required|email',
+    //         'password' => 'required|string',
+    //     ]);
 
+    //     $admin = Admin::where('email', $request->email)->first();
+
+    //     if (!$admin || !Hash::check($request->password, $admin->password)) {
+    //         return response()->json([
+    //             'message' => 'Invalid email or password!'
+    //         ], 401);
+    //     }
+
+    //     try {
+    //         $token = JWTAuth::fromUser($admin);
+    //     } catch (JWTException $e) {
+    //         return response()->json([
+    //             'message' => 'Could not create token!'
+    //         ], 500);
+    //     }
+
+    //     return response()->json([
+    //         'message' => 'Login successful!',
+    //         'token'   => $token,
+    //         'admin'   => [
+    //             'id'    => $admin->id,
+    //             'name'  => $admin->name,
+    //             'email' => $admin->email,
+    //         ]
+    //     ]);
+    // }
+    public function login(Request $request)
+{
+    try {
         $admin = Admin::where('email', $request->email)->first();
 
-        if (!$admin || !Hash::check($request->password, $admin->password)) {
-            return response()->json([
-                'message' => 'Invalid email or password!'
-            ], 401);
+        if (!$admin) {
+            return response()->json(['message' => 'Admin not found'], 404);
         }
 
-        try {
-            $token = JWTAuth::fromUser($admin);
-        } catch (JWTException $e) {
-            return response()->json([
-                'message' => 'Could not create token!'
-            ], 500);
+        if (!Hash::check($request->password, $admin->password)) {
+            return response()->json(['message' => 'Wrong password'], 401);
         }
+
+        $token = JWTAuth::fromUser($admin);
 
         return response()->json([
             'message' => 'Login successful!',
-            'token'   => $token,
-            'admin'   => [
-                'id'    => $admin->id,
-                'name'  => $admin->name,
-                'email' => $admin->email,
-            ]
+            'token' => $token,
+            'admin' => $admin
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => $e->getMessage()
         ]);
     }
+}
 
     // Logout
     public function logout(Request $request)
