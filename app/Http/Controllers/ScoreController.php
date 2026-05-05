@@ -416,80 +416,166 @@ class ScoreController extends Controller
             ->update(['is_striker' => false]);
     }
 
+    // private function triggerSocketUpdate($matchId, $score, $match, $overCompleted = false)
+    // {
+    //     try {
+    //         $striker    = $match->current_striker_id
+    //             ? \App\Models\Player::find($match->current_striker_id) : null;
+    //         $nonStriker = $match->current_nonstriker_id
+    //             ? \App\Models\Player::find($match->current_nonstriker_id) : null;
+    //         $bowler     = $match->current_bowler_id
+    //             ? \App\Models\Player::find($match->current_bowler_id) : null;
+
+    //         // Get live batting stats
+    //         $innings     = $match->current_innings;
+    //         $strikerStat = $match->current_striker_id
+    //             ? BattingStat::where('match_id', $matchId)
+    //                 ->where('player_id', $match->current_striker_id)
+    //                 ->where('innings', $innings)->first()
+    //             : null;
+
+    //         $nonStrikerStat = $match->current_nonstriker_id
+    //             ? BattingStat::where('match_id', $matchId)
+    //                 ->where('player_id', $match->current_nonstriker_id)
+    //                 ->where('innings', $innings)->first()
+    //             : null;
+
+    //         $bowlerStat = $match->current_bowler_id
+    //             ? BowlingStat::where('match_id', $matchId)
+    //                 ->where('player_id', $match->current_bowler_id)
+    //                 ->where('innings', $innings)->first()
+    //             : null;
+
+    //         Http::post('http://localhost:3000/trigger-score-update', [
+    //             'matchId'   => $matchId,
+    //             'scoreData' => [
+    //                 'match_id'                   => $score->match_id,
+    //                 'runs'                       => $score->runs,
+    //                 'wickets'                    => $score->wickets,
+    //                 'overs'                      => $score->overs,
+    //                 'batting_team'               => $score->batting_team,
+    //                 'last_action'                => $score->last_action,
+    //                 'updated_at'                 => $score->updated_at,
+    //                 'current_innings'            => $match->current_innings,
+    //                 'target'                     => $match->target,
+    //                 'first_innings_score'        => $match->first_innings_score,
+    //                 'first_innings_wickets'      => $match->first_innings_wickets,
+    //                 'first_innings_overs'        => $match->first_innings_overs,
+    //                 'first_innings_batting_team' => $match->first_innings_batting_team,
+    //                 'match_status'               => $match->status,
+    //                 'over_completed'             => $overCompleted,
+    //                 'current_striker'            => $striker ? [
+    //                     'name'  => $striker->name,
+    //                     'runs'  => $strikerStat->runs  ?? 0,
+    //                     'balls' => $strikerStat->balls ?? 0,
+    //                     'fours' => $strikerStat->fours ?? 0,
+    //                     'sixes' => $strikerStat->sixes ?? 0,
+    //                 ] : null,
+    //                 'current_nonstriker' => $nonStriker ? [
+    //                     'name'  => $nonStriker->name,
+    //                     'runs'  => $nonStrikerStat->runs  ?? 0,
+    //                     'balls' => $nonStrikerStat->balls ?? 0,
+    //                     'fours' => $nonStrikerStat->fours ?? 0,
+    //                     'sixes' => $nonStrikerStat->sixes ?? 0,
+    //                 ] : null,
+    //                 'current_bowler' => $bowler ? [
+    //                     'name'      => $bowler->name,
+    //                     'overs'     => $bowlerStat->overs      ?? 0,
+    //                     'runs'      => $bowlerStat->runs_given ?? 0,
+    //                     'wickets'   => $bowlerStat->wickets    ?? 0,
+    //                 ] : null,
+    //             ]
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         \Log::error('Socket trigger failed: ' . $e->getMessage());
+    //     }
+    // }
     private function triggerSocketUpdate($matchId, $score, $match, $overCompleted = false)
-    {
-        try {
-            $striker    = $match->current_striker_id
-                ? \App\Models\Player::find($match->current_striker_id) : null;
-            $nonStriker = $match->current_nonstriker_id
-                ? \App\Models\Player::find($match->current_nonstriker_id) : null;
-            $bowler     = $match->current_bowler_id
-                ? \App\Models\Player::find($match->current_bowler_id) : null;
+{
+    try {
+        $striker    = $match->current_striker_id
+            ? \App\Models\Player::find($match->current_striker_id) : null;
+        $nonStriker = $match->current_nonstriker_id
+            ? \App\Models\Player::find($match->current_nonstriker_id) : null;
+        $bowler     = $match->current_bowler_id
+            ? \App\Models\Player::find($match->current_bowler_id) : null;
 
-            // Get live batting stats
-            $innings     = $match->current_innings;
-            $strikerStat = $match->current_striker_id
-                ? BattingStat::where('match_id', $matchId)
-                    ->where('player_id', $match->current_striker_id)
-                    ->where('innings', $innings)->first()
-                : null;
+        $innings     = $match->current_innings;
+        $strikerStat = $match->current_striker_id
+            ? BattingStat::where('match_id', $matchId)
+                ->where('player_id', $match->current_striker_id)
+                ->where('innings', $innings)->first()
+            : null;
 
-            $nonStrikerStat = $match->current_nonstriker_id
-                ? BattingStat::where('match_id', $matchId)
-                    ->where('player_id', $match->current_nonstriker_id)
-                    ->where('innings', $innings)->first()
-                : null;
+        $nonStrikerStat = $match->current_nonstriker_id
+            ? BattingStat::where('match_id', $matchId)
+                ->where('player_id', $match->current_nonstriker_id)
+                ->where('innings', $innings)->first()
+            : null;
 
-            $bowlerStat = $match->current_bowler_id
-                ? BowlingStat::where('match_id', $matchId)
-                    ->where('player_id', $match->current_bowler_id)
-                    ->where('innings', $innings)->first()
-                : null;
+        $bowlerStat = $match->current_bowler_id
+            ? BowlingStat::where('match_id', $matchId)
+                ->where('player_id', $match->current_bowler_id)
+                ->where('innings', $innings)->first()
+            : null;
 
-            Http::post('http://localhost:3000/trigger-score-update', [
-                'matchId'   => $matchId,
-                'scoreData' => [
-                    'match_id'                   => $score->match_id,
-                    'runs'                       => $score->runs,
-                    'wickets'                    => $score->wickets,
-                    'overs'                      => $score->overs,
-                    'batting_team'               => $score->batting_team,
-                    'last_action'                => $score->last_action,
-                    'updated_at'                 => $score->updated_at,
-                    'current_innings'            => $match->current_innings,
-                    'target'                     => $match->target,
-                    'first_innings_score'        => $match->first_innings_score,
-                    'first_innings_wickets'      => $match->first_innings_wickets,
-                    'first_innings_overs'        => $match->first_innings_overs,
-                    'first_innings_batting_team' => $match->first_innings_batting_team,
-                    'match_status'               => $match->status,
-                    'over_completed'             => $overCompleted,
-                    'current_striker'            => $striker ? [
-                        'name'  => $striker->name,
-                        'runs'  => $strikerStat->runs  ?? 0,
-                        'balls' => $strikerStat->balls ?? 0,
-                        'fours' => $strikerStat->fours ?? 0,
-                        'sixes' => $strikerStat->sixes ?? 0,
-                    ] : null,
-                    'current_nonstriker' => $nonStriker ? [
-                        'name'  => $nonStriker->name,
-                        'runs'  => $nonStrikerStat->runs  ?? 0,
-                        'balls' => $nonStrikerStat->balls ?? 0,
-                        'fours' => $nonStrikerStat->fours ?? 0,
-                        'sixes' => $nonStrikerStat->sixes ?? 0,
-                    ] : null,
-                    'current_bowler' => $bowler ? [
-                        'name'      => $bowler->name,
-                        'overs'     => $bowlerStat->overs      ?? 0,
-                        'runs'      => $bowlerStat->runs_given ?? 0,
-                        'wickets'   => $bowlerStat->wickets    ?? 0,
-                    ] : null,
-                ]
-            ]);
-        } catch (\Exception $e) {
-            \Log::error('Socket trigger failed: ' . $e->getMessage());
-        }
+        $data = [
+            'match_id'                   => $score->match_id,
+            'runs'                       => $score->runs,
+            'wickets'                    => $score->wickets,
+            'overs'                      => $score->overs,
+            'batting_team'               => $score->batting_team,
+            'last_action'                => $score->last_action,
+            'updated_at'                 => $score->updated_at,
+            'current_innings'            => $match->current_innings,
+            'target'                     => $match->target,
+            'first_innings_score'        => $match->first_innings_score,
+            'first_innings_wickets'      => $match->first_innings_wickets,
+            'first_innings_overs'        => $match->first_innings_overs,
+            'first_innings_batting_team' => $match->first_innings_batting_team,
+            'match_status'               => $match->status,
+            'over_completed'             => $overCompleted,
+            'current_striker'            => $striker ? [
+                'name'  => $striker->name,
+                'runs'  => $strikerStat->runs  ?? 0,
+                'balls' => $strikerStat->balls ?? 0,
+                'fours' => $strikerStat->fours ?? 0,
+                'sixes' => $strikerStat->sixes ?? 0,
+            ] : null,
+            'current_nonstriker' => $nonStriker ? [
+                'name'  => $nonStriker->name,
+                'runs'  => $nonStrikerStat->runs  ?? 0,
+                'balls' => $nonStrikerStat->balls ?? 0,
+                'fours' => $nonStrikerStat->fours ?? 0,
+                'sixes' => $nonStrikerStat->sixes ?? 0,
+            ] : null,
+            'current_bowler' => $bowler ? [
+                'name'    => $bowler->name,
+                'overs'   => $bowlerStat->overs      ?? 0,
+                'runs'    => $bowlerStat->runs_given ?? 0,
+                'wickets' => $bowlerStat->wickets    ?? 0,
+            ] : null,
+        ];
+
+        // 🔥 Use Pusher instead of Socket server
+        $pusher = new \Pusher\Pusher(
+            env('PUSHER_APP_KEY'),
+            env('PUSHER_APP_SECRET'),
+            env('PUSHER_APP_ID'),
+            [
+                'cluster' => env('PUSHER_APP_CLUSTER', 'ap2'),
+                'useTLS'  => true,
+            ]
+        );
+
+        $pusher->trigger('match-' . $matchId, 'score-updated', $data);
+
+        \Log::info('Pusher triggered for match: ' . $matchId);
+
+    } catch (\Exception $e) {
+        \Log::error('Pusher trigger failed: ' . $e->getMessage());
     }
+}
 
     public function getScore($matchId)
     {

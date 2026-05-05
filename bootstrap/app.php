@@ -63,6 +63,7 @@ $app->configure('app');
 $app->configure('cors');
 $app->configure('jwt');
 $app->configure('database');
+$app->configure('pusher');
 
 $app->register(Tymon\JWTAuth\Providers\LumenServiceProvider::class);
 
